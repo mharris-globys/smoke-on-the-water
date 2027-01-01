@@ -385,12 +385,12 @@ void main(){vec4 p=aP,q=aQ,c=aC;float i=float(gl_VertexID);
   S.VS_GRAIN =
     HEAD +
     String.raw`
-layout(location=0)in vec4 aP;layout(location=1)in vec4 aQ;layout(location=2)in vec4 aC;uniform vec4 uView;uniform vec3 uP;uniform float uDay;out vec2 vC;flat out vec4 vK;flat out vec4 vD;flat out float vW;flat out vec3 vG;
-void main(){float lf=aQ.x+uP.x;vW=0.;vG=vec3(0.);if(lf<=0.){gl_Position=vec4(2.,2.,0.,1.);return;}
- float t=aQ.y-lf,f=clamp(lf/aQ.y,0.,1.),size=aQ.z,r=max(size,uP.y*.62),k=min(size*1.1/r,1.),g=.5+.5*sin(6.2831853*(aQ.w*t+aC.w)),tw=mix(1.,.45+3.6*g*g*g*g*g*g,uP.z),env=sst(0.,.10,t)*sst(0.,.55,f),young=exp(-t*3.2);
- vec3 h=aC.rgb/max(max(aC.r,max(aC.g,aC.b)),.01);vC=(vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.)*2.2;
- vK=vec4((mix(h,vec3(1.,.86,.62),.10+.25*young)+.03)*env*(tw+1.3*young)*2.*k,0.);vD=vec4(h*h*vec3(.62,.34,.5)*(.55+.3*min(tw,1.5)),env*min(k*1.3,1.)*clamp(.35+.5*tw,0.,1.));
- gl_Position=vec4((aP.xy-aP.zw*uP.x+vC*r-uView.xy)/uView.zw*2.-1.,0.,1.);}`;
+layout(location=0)in vec4 aP;layout(location=1)in vec4 aQ;layout(location=2)in vec4 aC;uniform vec4 uView;uniform vec3 uP;uniform float uDay;out vec2 vC;flat out vec4 vK;flat out vec4 vD;flat out vec4 vH;flat out vec3 vG;
+void main(){float lf=aQ.x+uP.x;vG=vec3(0.);if(lf<=0.){gl_Position=vec4(2.,2.,0.,1.);return;}
+ float t=aQ.y-lf,f=clamp(lf/aQ.y,0.,1.),size=aQ.z,r=max(size,uP.y*.62),k=min(size*1.1/r,1.),g=.5+.5*sin(6.2831853*(aQ.w*t+aC.w)),tw=mix(1.,.45+3.6*g*g*g*g*g*g,uP.z),env=sst(0.,.10,t)*sst(0.,.55,f),young=exp(-t*3.2),rd=max(size,uP.y*1.4),kd=min(size*1.3/rd,1.),R=mix(r,rd,uDay),E=mix(2.2,3.,uDay);
+ vec3 h=aC.rgb/max(max(aC.r,max(aC.g,aC.b)),.01);vC=(vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.)*E;
+ vK=vec4((mix(h,vec3(1.,.86,.62),.10+.25*young)+.03)*env*(tw+1.3*young)*2.*k,0.);vD=vec4(h*h*h*.9,env*kd*clamp(.45+.4*tw,0.,1.));vH=vec4(mix(h*h*1.1,mix(sqrt(h),vec3(1.),.22)*3.4,clamp(tw*.6-.1+young,0.,1.)),.85);
+ gl_Position=vec4((aP.xy-aP.zw*uP.x+vC*R-uView.xy)/uView.zw*2.-1.,0.,1.);}`;
   /* the age of the smoke starts anew where the threads of a trail lie. The smallest age counts */
   S.FS_YOUNG =
     HEAD +
@@ -423,37 +423,44 @@ void main(){vec3 c;if(vK.w>0.){float s=clamp(1.+vC.x/vK.w,0.,1.),h=max(vC.x,0.),
     String.raw`
 layout(location=0)in vec4 aP;layout(location=1)in vec4 aQ;layout(location=2)in vec4 aC;uniform vec4 uG;uniform float uA;out vec2 vC;flat out float vA;
 void main(){float r=aC.w>50.?.013:0.;vC=(vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.)*3.;vA=uA*r;float z=(fract(aP.x*91.7)-.5)*.06;gl_Position=vec4((vec2(aP.x,z)+vC*r-uG.xy)/uG.zw*2.-1.,0.,1.);}`;
-  /* a streak as long as the way it goes in one frame, rising fast and cooling as it fades. uHide: how well smoke hides it, 0 not at all */
+  /* a streak as long as the way it goes in one frame, rising fast and cooling as it fades. uHide: how well smoke hides it, 0 not at all.
+     uDay: against a bright sky it is drawn differently, see FS_SPK, and a little larger: its core is never narrower than a pixel and a half, what is smaller covers less instead */
   S.VS_SPK =
     HEAD +
     String.raw`
-layout(location=0)in vec4 aP;layout(location=1)in vec4 aQ;layout(location=2)in vec4 aC;uniform vec4 uView,uDom;uniform vec3 uP;uniform sampler2D uB;uniform float uHide;uniform sampler2D uE;uniform vec4 uL[8],uLc[8];uniform int uNL;uniform vec3 uAm,uSk;out vec2 vC;flat out vec4 vK;flat out vec4 vD;flat out float vW;flat out vec3 vG;
+layout(location=0)in vec4 aP;layout(location=1)in vec4 aQ;layout(location=2)in vec4 aC;uniform vec4 uView,uDom;uniform vec3 uP;uniform sampler2D uB;uniform float uHide;uniform sampler2D uE;uniform vec4 uL[8],uLc[8];uniform int uNL;uniform vec3 uAm,uSk;uniform float uDay;out vec2 vC;flat out vec4 vK;flat out vec4 vD;flat out vec4 vH;flat out vec3 vG;
 float h1(float a,float b){vec3 q=fract(vec3(a,b,a)*vec3(.1031,.1130,.0973)+.31);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 void main(){float ahead=-uP.x,lf=aQ.x-ahead;if(lf<=0.){gl_Position=vec4(2.,2.,0.,1.);return;}
  float t=aQ.y-lf,f=clamp(lf/aQ.y,0.,1.),id=float(gl_InstanceID),sw=aQ.z<0.||aQ.w>500.?0.:aQ.w,size=abs(aQ.z),tw=1.,ph=6.2831853*(sw*t+h1(id,2.));
  /* blinking: a new draw of on or off in every slot, hard when it is quick, eased when it is slow */
  if(aQ.z<0.){float s=aQ.w*t+h1(id,5.),n=floor(s),a=step(.45,h1(id,n)),b=step(.45,h1(id,n+1.));tw=mix(a,b,aQ.w>4.?0.:sst(0.,1.,s-n));tw=aQ.w>4.?tw:.25+.5*tw;f=sst(0.,.3,f);}
- vec2 v=aP.zw+.013*6.2831853*sw*vec2(cos(ph),sin(ph))*sst(0.,.15,t),x=aP.xy-v*uP.x,d=v*uP.y;float l=length(d),r=max(size*.8,uP.z*.75),k=min(size*.9/r,1.);
- vec2 e=l>1e-5?d/l:vec2(1.,0.),n=vec2(-e.y,e.x);vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float L=l*.5+r*2.2;vC=vec2(c.x*L/r,c.y*2.2);
- vec3 h=aQ.z<0.?aC.rgb*(.35+.5*h1(id,9.)):aC.rgb*mix(vec3(1.,.35,.10),vec3(1.,1.1,1.5),f*f);vK=vec4(h*tw*sst(0.,.06,t)*pow(f,1.7)*7.*k*k/(1.+l/r*.35)*exp(-uHide*textureLod(uB,(x-uDom.xy)/uDom.zw,0.).a*step(0.,x.y)),l*.5/r);
-  /* for a bright ground: what glows keeps its own colour, deep and saturated, and cools darker; what is water (never as bright) becomes a dark drop. a: how well it covers what is behind it */
-  float top=max(aC.r,max(aC.g,aC.b));vec3 own=aC.rgb/max(top,.01);own*=own*own;vD=vec4(top<.8?vec3(.14,.21,.28):own*mix(vec3(.62,.25,.4),vec3(1.05),f),min(tw,1.)*sst(0.,.06,t)*sst(0.,.35,f)*min(1.,k*1.25)*exp(-uHide*textureLod(uB,(x-uDom.xy)/uDom.zw,0.).a*step(0.,x.y)));vW=top<.8?1.:0.;
+ vec2 v=aP.zw+.013*6.2831853*sw*vec2(cos(ph),sin(ph))*sst(0.,.15,t),x=aP.xy-v*uP.x,d=v*uP.y*mix(1.,1.7,uDay);float l=length(d),r=max(size*.8,uP.z*.75),k=min(size*.9/r,1.),rd=max(size,uP.z*1.4),kd=min(size*1.3/rd,1.),E=mix(2.2,3.,uDay);
+ vec2 e=l>1e-5?d/l:vec2(1.,0.),n=vec2(-e.y,e.x);vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float R=mix(r,rd,uDay),L=l*.5+R*E;vC=vec2(c.x*L/R,c.y*E);
+ vec3 h=aQ.z<0.?aC.rgb*(.35+.5*h1(id,9.)):aC.rgb*mix(vec3(1.,.35,.10),vec3(1.,1.1,1.5),f*f);vK=vec4(h*tw*sst(0.,.06,t)*pow(f,1.7)*7.*k*k/(1.+l/r*.35)*exp(-uHide*textureLod(uB,(x-uDom.xy)/uDom.zw,0.).a*step(0.,x.y)),l*.5/R);
+  /* for a bright ground. vD: the colour round it, deeper than its own, and how well it covers what is behind it; vH: its core, white while it is hot, and the strength of the
+     glow round it. A drop of water is a dark bead, in its own colour if it has one, and only its glint is bright */
+  float top=max(aC.r,max(aC.g,aC.b)),heat=sst(.05,.75,f);vec3 own=aC.rgb/max(top,.01);bool water=aQ.w>500.;vD=vec4(water?own*own*mix(.3,.85,sst(.45,.75,1.-min(own.r,min(own.g,own.b)))):own*own*own*mix(vec3(.72,.42,.5),vec3(.92),f),min(tw,1.)*sst(0.,.06,t)*sst(0.,.5,f)*kd*exp(-uHide*textureLod(uB,(x-uDom.xy)/uDom.zw,0.).a*step(0.,x.y)));
+  vH=vec4(mix(own*own*1.3,mix(sqrt(own),vec3(1.),.22)*3.4,heat),1.);
   /* water gives no light. It shows what arrives where it is, taken from the light the smoke is lit by, shadows and beams included, and hardly any of the light from
      everywhere, for that goes through it. vG: where on it the glint of the strongest lamp sits, and that it is water */
   vG=vec3(0.);if(aQ.w>500.){vec3 li=max(textureLod(uE,clamp((x-uDom.xy)/uDom.zw,.002,.998),0.).rgb-uAm*.9,0.)+uSk;float best=0.;vec2 to=vec2(0.,1.);
    for(int i=0;i<uNL;i++){vec2 g=uL[i].xy-x;float q=dot(g,g)+uL[i].z*uL[i].z+.012,s=uL[i].w*max(uLc[i].r,max(uLc[i].g,uLc[i].b))/q;if(s>best){best=s;to=g/sqrt(q);}}
    li/=1.+.22*max(li.r,max(li.g,li.b));vK.rgb=li*mix(vec3(1.),aC.rgb/max(top,.01),.6)*(1.1+2.2*h1(id,7.)*h1(id,7.))*sst(0.,.06,t)*sst(0.,.3,f)*k*k/(1.+l/r*.35)*exp(-uHide*textureLod(uB,(x-uDom.xy)/uDom.zw,0.).a*step(0.,x.y));
    vG=vec3(dot(to,e),dot(to,n),1.);}
- gl_Position=vec4((x-d*.5+e*c.x*L+n*c.y*r*2.2-uView.xy)/uView.zw*2.-1.,0.,1.);}`;
-  /* uDay: on a bright ground light that is only added cannot be seen, so there a spark has a body: it covers, and a drop has a light upper edge */
+ gl_Position=vec4((x-d*.5+e*c.x*L+n*c.y*R*E-uView.xy)/uView.zw*2.-1.,0.,1.);}`;
+  /* uDay: on a bright ground light that is only added cannot be seen. There a spark is a white-hot point brighter than the sky, in a soft glow of its own colour that
+     lets the sky through but takes the other colours out of it. Moving fast it draws a tail. A drop is a dark, thin bead with a glint on the side of the light */
   S.FS_SPK =
     HEAD +
     String.raw`
-in vec2 vC;flat in vec4 vK,vD;flat in float vW;flat in vec3 vG;uniform float uDay;out vec4 o;
+in vec2 vC;flat in vec4 vK,vD,vH;flat in vec3 vG;uniform float uDay;out vec4 o;
 void main(){vec2 d=vec2(max(abs(vC.x)-vK.w,0.),vC.y);float q=dot(d,d);o=vec4(vK.rgb*exp(-q*1.5)*sst(4.8,3.2,q),0.);
  /* a drop: clear in the middle, a faint edge, one narrow glint on the side of the lamp. It takes a little of what is behind it */
  if(vG.z>0.){vec2 g=vec2(vC.x-clamp(vC.x,-vK.w,vK.w),vC.y)-vG.xy*.75;float c=sst(3.2,1.2,q);o=vec4(vK.rgb*(.20*exp(-q*1.6)+.07*sst(.3,1.3,q)*c+1.5*exp(-dot(g,g)*3.6)*c),.14*c*min(vD.a*2.,1.));}
- if(uDay>0.){float c=vD.a,a=c*sst(2.6,.7,q),rim=vW*c*.55*sst(1.1,2.2,q)*sst(4.2,2.6,q);o=mix(o,vec4(vD.rgb*a+vec3(.95,.97,1.)*rim,min(a+rim,1.)),uDay);}}`;
+ if(uDay>0.){float w=sst(9.,4.5,q);vec4 b;
+  if(vG.z>0.){vec2 g=vec2((vC.x-vK.w*.5)/(1.+vK.w*.6),vC.y)-vG.xy*.7;float a=.74*exp(-q*.95)*w,s=.9*exp(-dot(g,g)*3.4)*w;b=vec4(vD.rgb*a*(1.-s)+vec3(1.5)*s,a+s-a*s)*vD.a;}
+  else{float s=clamp(.5+.5*vC.x/max(vK.w,.01),0.,1.),tl=mix(1.,.12+.88*s*s,sst(.4,1.6,vK.w)),a=min(vH.a*1.35*exp(-q*.62),1.)*w*tl,c=exp(-q*3.4)*tl;b=vec4(vD.rgb*a*(1.-c)+vH.rgb*c,a+c-a*c)*vD.a;}
+  o=mix(o,b,uDay);}}`;
 
   /* ---- light ---- */
   S.FS_EXT =

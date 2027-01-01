@@ -45,6 +45,21 @@ test('shaders: sst instead of smoothstep, ang instead of atan', () => {
     assert.equal(calls(s, 'atan').length, 1, k);
   }
 });
+test('shaders: sparks and dust against a bright sky: never a dot of less than a pixel and a half, paler instead, and with a soft edge', () => {
+  for (const k of ['VS_SPK', 'VS_GRAIN']) {
+    const s = SMOKE_SHADERS[k],
+      px = k === 'VS_SPK' ? 'uP.z' : 'uP.y';
+    assert.ok(s.includes('rd=max(size,' + px + '*1.4)'), k + ' size');
+    assert.ok(s.includes('kd=min(size*1.3/rd,1.)'), k + ' cover');
+    assert.ok(/R=mix\(r,rd,uDay\)/.test(s), k + ' day only');
+  }
+  const f = SMOKE_SHADERS.FS_SPK;
+  /* the night stays as it is, and what covers the sky falls off without an edge */
+  assert.ok(f.includes('o=mix(o,b,uDay)'));
+  assert.ok(f.includes('w=sst(9.,4.5,q)') && f.includes('exp(-q*.62)'));
+  /* water or glowing is told by the mark of the drop, not by its colour */
+  assert.ok(SMOKE_SHADERS.VS_SPK.includes('water=aQ.w>500.'));
+});
 test('shaders: the base of a pow cannot be negative', () => {
   for (const [k, s] of list)
     for (const [base] of calls(s, 'pow'))

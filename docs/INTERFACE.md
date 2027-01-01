@@ -69,7 +69,7 @@ In client pixels. `press(x, y)` on the way down asks the theme whether it takes 
   - A source below the water gives off nothing. Smoke that comes out of the water has its centre at y = 0.
 - `threads`: `{ data, count }`, at most 600, nine numbers each: x, y, px, py, r, rate, red, green, blue. Fine hairs of smoke, r 0.002 to 0.01.
 - `impulses` on the water: `{ x, z, r, strength, hold, id }`. z: distance in front of the smoke. strength: peak slope, 0.02 a wisp, 0.25 a large plunge, above 0 pushes down first. `hold`: a standing dent, sent every step while it stands, at most 12, told apart by `id`.
-- `sparks` born now: `{ x, y, vx, vy, life, size, colour, swirl, g, water }`. `water`: a drop, which gives no light of its own. size below 0: it blinks, `swirl` times a second. Against the dawn, drops are told by their colour: below 0.8 in every channel, glowing sparks above.
+- `sparks` born now: `{ x, y, vx, vy, life, size, colour, swirl, g, water }`. `water`: a drop, which gives no light of its own. size below 0: it blinks, `swirl` times a second. Against the bright sky of the dawn both look different from the night: a glowing spark is a hot core in a soft glow of its colour, a drop a dark bead with a glint.
 - `pops`: bubbles that burst now, `{ x, y, r, colour, dens, vx, vy }`.
 - `wipe`: null, or for some seconds after a change of theme how fast the old smoke goes.
 - `params`: the theme's `p`, eased during a change of theme. All are explained at the top of `src/themes.js`.
