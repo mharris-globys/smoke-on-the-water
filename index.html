@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Smoke on the Water</title>
+    <meta
+      name="description"
+      content="Generated smoke above dark reflective water: ink, fog, lightning, fireworks, birds, beams and more, in raw WebGL2."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="page.css" />
+  </head>
+  <body>
+    <canvas
+      id="c"
+      aria-label="Smoke drifting above dark water. Drag to push the air, tap to add a puff, tap the water to make rings"
+    ></canvas
+    ><canvas id="early" aria-hidden="true"></canvas>
+    <div class="head">
+      <div class="name" id="name">
+        <h1 id="nt">Smoke on the Water</h1>
+        <p id="nn"></p>
+      </div>
+      <p class="warn" id="warn" role="status" hidden></p>
+    </div>
+    <div class="hud" id="hud" hidden></div>
+    <div class="top">
+      <button
+        type="button"
+        id="fs"
+        title="Full screen (F)"
+        aria-label="Full screen"
+        aria-pressed="false"
+      >
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+      </button>
+      <button
+        type="button"
+        id="gear"
+        title="Controls (C)"
+        aria-label="Controls"
+        aria-expanded="true"
+        aria-controls="dock"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+          <circle cx="16" cy="7" r="2.6" />
+          <circle cx="8" cy="17" r="2.6" />
+        </svg>
+      </button>
+    </div>
+    <form class="dock" id="dock" aria-label="Controls">
+      <label
+        >Theme<select id="theme">
+          <option value="wander">All, in random order</option>
+        </select></label
+      >
+      <label
+        >Event<select id="move">
+          <option value="mix">Mixed</option>
+        </select></label
+      >
+      <label
+        >Speed<select id="pace">
+          <option value="theme">Theme's own</option>
+          <option value="lethargic">Lethargic</option>
+          <option value="slow">Slow</option>
+          <option value="normal">Normal</option>
+          <option value="fast">Fast</option>
+          <option value="zippy">Zippy</option>
+          <option value="vary">Varying</option>
+        </select></label
+      >
+      <label
+        >Sparks<select id="spk">
+          <option value="theme">As the theme</option>
+          <option value="on">On</option>
+          <option value="off">Off</option>
+        </select></label
+      >
+      <label
+        >Glow of emitters<select id="lit">
+          <option value="theme">As the theme</option>
+          <option value="on">On</option>
+          <option value="off">Off</option>
+        </select></label
+      >
+      <label
+        >Water<select id="wat">
+          <option value="0.5">Calm</option>
+          <option value="1" selected>Normal</option>
+          <option value="1.6">Lively</option>
+        </select></label
+      >
+      <label
+        title="Lightning, falling metal and glittering waves can flash more than three times a second. On keeps every theme below that"
+        >Reduce flashing<select id="calmer">
+          <option value="off">Off (full effect)</option>
+          <option value="on">On</option>
+        </select></label
+      >
+      <label
+        >Quality<select id="qual">
+          <option value="auto">Auto (60 fps)</option>
+          <option value="ultra">Ultra</option>
+          <option value="high">High (1080p)</option>
+          <option value="low">Low</option>
+        </select></label
+      >
+      <label id="gl" hidden
+        >Background<select id="gnd">
+          <option value="dark">Night</option>
+          <option value="light">Misty dawn</option>
+          <option value="auto">Match device</option>
+        </select></label
+      >
+      <div class="btns">
+        <button type="submit" class="go" id="go">Play an event</button
+        ><button type="button" id="fr" aria-pressed="false">Freeze</button
+        ><button type="button" id="nw">New scene</button
+        ><button type="button" id="th" aria-pressed="false">Timings</button
+        ><button type="button" id="tm" aria-pressed="false">Reduced motion</button>
+        <p>
+          Drag to push the air. Tap for a puff, tap the water for rings, tap an emitter to set it
+          off, flick sideways for a gust.
+        </p>
+      </div>
+    </form>
+    <script src="src/shaders.js"></script>
+    <script src="src/themes.js"></script>
+    <script src="src/sim.js"></script>
+    <script src="src/fluid.js"></script>
+    <script src="src/engine.js"></script>
+    <script src="src/page.js"></script>
+  </body>
+</html>

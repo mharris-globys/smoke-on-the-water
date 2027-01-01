@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- An empty page with the engine in manual mode, for picture and speed tests on a machine with a real GPU:
+     E.reset(theme, seed), E.adv(seconds), E.draw() -->
+<meta charset="utf-8" />
+<title>Engine, manual mode</title>
+<style>
+  html,
+  body {
+    margin: 0;
+    height: 100%;
+    background: #000;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+</style>
+<canvas id="c"></canvas>
+<script src="../src/shaders.js"></script>
+<script src="../src/themes.js"></script>
+<script src="../src/sim.js"></script>
+<script src="../src/fluid.js"></script>
+<script src="../src/engine.js"></script>
+<script>
+  window.E = SmokeEngine.create(document.getElementById('c'), {
+    manual: true,
+    onFail(e) {
+      window.bad = String((e && e.message) || e || 1);
+    },
+  });
+</script>

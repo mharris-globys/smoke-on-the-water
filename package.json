@@ -1,0 +1,16 @@
+{
+  "name": "smoke-on-the-water",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Generated smoke above reflective water, in raw WebGL2.",
+  "scripts": {
+    "test": "node --test --test-concurrency=2 test/scene.test.cjs test/governor.test.cjs test/shader.test.cjs test/page.test.cjs test/export.test.mjs",
+    "test:all": "node --test --test-concurrency=2 test/scene.test.cjs test/governor.test.cjs test/shader.test.cjs test/page.test.cjs test/export.test.mjs test/scene.long.test.cjs",
+    "format": "npx --yes prettier@3 --write .",
+    "export:esm": "node tools/export-esm.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
