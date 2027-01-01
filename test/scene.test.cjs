@@ -1308,6 +1308,22 @@ test('drops of water are marked as water, glowing sparks are not', () => {
   assert.ok(seen.quench[1] > 50 && seen.shells[1] > 50);
 });
 
+test('far shore: the stars twinkle, a little less with flashing reduced, and stand still in a picture that stands', () => {
+  const s = make();
+  s.reset('shore', 1);
+  const tw = () => {
+    for (let i = 0; i < 60; i++) s.advance(1 / 60);
+    return s.frame(0).stars.twinkle;
+  };
+  s.S.reduce = false;
+  assert.ok(tw() > 0.99);
+  s.S.reduce = true;
+  const k = tw();
+  assert.ok(k > 0.5 && k < 0.7, 'reduced ' + k);
+  s.S.calm = true;
+  assert.equal(tw(), 0);
+});
+
 test('firebird: only its trail turns to dust, and not when sparks are off; less twinkling with flashing reduced and when the picture stands', () => {
   for (const t of T) assert.equal(t.p.dust, t.id === 'firebird' ? 1 : 0, t.id);
   const s = make();

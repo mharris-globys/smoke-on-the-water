@@ -401,15 +401,22 @@ void main(){float lf=aQ.x+uP.x;vG=vec3(0.);if(lf<=0.){gl_Position=vec4(2.,2.,0.,
     HEAD +
     String.raw`
 layout(location=0)in vec4 aA;layout(location=1)in vec4 aB;uniform vec4 uView,uS,uM;uniform float uDay,uMir;uniform sampler2D uPl,uNoise;out vec2 vC;flat out vec4 vK;flat out vec2 vM;
+/* how the air makes a star flicker, -1..1: two curves through random heights, the quick one weaker. Irregular, without corners, and every star has its own */
+float hs(float a,float b){vec3 q=fract(vec3(a,b,a)*vec3(.1031,.1130,.0973)+.31);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float way(float x,float s){float i=floor(x),f=x-i;return mix(hs(i,s),hs(i+1.,s),f*f*f*(f*(f*6.-15.)+10.))*2.-1.;}
+float air(float t,float s){float k=1.7+1.9*fract(s*13.7);return .68*way(t*k,s*71.+1.)+.42*way(t*k*2.63,s*53.+2.);}
 /* uMir: height of the horizon for their image in the water, 0 for the sky itself. They are far away, so their image lies as far below the horizon as they stand above it. What
    stands at the water hides it, the waves pull it long, move it and break it up */
 float wet(inout vec2 x){x.y=2.*uMir-x.y;vec2 n=textureLod(uNoise,x*vec2(.9,1.7)+vec2(uS.w*.021,uS.w*.033),2.).rg;x.x+=n.x*.022;float y=-x.y;vec2 u=(vec2(x.x,y)-uView.xy)/uView.zw;return y<.015?0.:.24*(1.-.8*uDay)*(1.+uM.z*.9*n.y)*sst(.015,.12,y)*(1.-min(textureLod(uPl,clamp(u,.001,.999),0.).a*1.15,1.));}
 void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vM=vec2(uMir>0.?1.:0.,aB.w*40.+uS.w*1.9);float m=1.;
  if(aB.w<0.){float a=aA.z;vec2 p=aA.xy;if(uMir>0.){m=wet(p);a=-a;}vec2 e=vec2(cos(a),sin(a)),n=vec2(-e.y,e.x);float r=max(.0011,uS.z*.7),L=aA.w;vC=vec2(c.x*.5*(L+r*6.)+.5*L-L,c.y*r*3.)/r;vK=vec4(aB.rgb*uM.w*m,L/r);gl_Position=vec4((p+(e*vC.x+n*vC.y)*r-uView.xy)/uView.zw*2.-1.,0.,1.);return;}
- vec2 x=aA.xy*uS.xy,d=x-uM.xy;float r=max(.0011*aA.z,uS.z*.60*min(aA.z,1.6)),t=uS.w,b=aA.w*(1.-.97*exp(-dot(d,d)*11.)),
-  w=1.+uM.z*(.42*sin(t*(1.1+1.7*aB.w)+aB.w*91.)+.28*sin(t*(2.3+1.9*fract(aB.w*7.))+aB.w*37.));b*=mix(1.,step(.55,aA.w)*.35,uDay);if(uMir>0.)b*=wet(x);
+ vec2 x=aA.xy*uS.xy,d=x-uM.xy;
+ /* never so small that the grid of pixels decides how bright it is; what it is drawn larger it is paler, so that it is the same star at every size of the picture */
+ float r0=.0011*aA.z,r=max(r0,uS.z*.85),t=uS.w,b=aA.w*(1.-.97*exp(-dot(d,d)*11.))*r0*r0/(r*r),big=sst(.15,1.4,aA.w),
+  /* bright ones more than faint ones, low ones more than high ones. The brightest also change their colour a little */
+  w=exp(uM.z*air(t,aB.w)*mix(.95,1.55,big)*mix(1.25,.8,sst(.45,.95,aA.y)));vec3 hue=1.+vec3(.14,0.,-.14)*uM.z*big*way(t*2.1,aB.w*31.+7.);b*=mix(1.,step(.55,aA.w)*.35,uDay);if(uMir>0.)b*=wet(x);
  if(b<.004){gl_Position=vec4(2.,2.,0.,1.);vC=vec2(0.);vK=vec4(0.);return;}
- vC=c*2.6;vK=vec4(aB.rgb*b*w*uM.w,0.);gl_Position=vec4((x+vC*r*mix(vec2(1.),vec2(1.5,2.6),vM.x)-uView.xy)/uView.zw*2.-1.,0.,1.);}`;
+ vC=c*2.6;vK=vec4(aB.rgb*hue*b*w*uM.w,0.);gl_Position=vec4((x+vC*r*mix(vec2(1.),vec2(1.5,2.6),vM.x)-uView.xy)/uView.zw*2.-1.,0.,1.);}`;
   S.FS_STAR =
     HEAD +
     String.raw`

@@ -7281,6 +7281,8 @@
       }
       /* how strongly small lights twinkle, and the stars of the one sky that has some. They come and go with the smoke of their theme */
       frame0.twinkle = S.calm ? 0.35 : mix(1, 0.3, S.easy);
+      /* points as small as stars are nothing to the limit on flashing, so they lose less; a picture that stands has none of it */
+      stars.twinkle = S.calm ? 0 : mix(1, 0.6, S.easy);
       frame0.stars = null;
       {
         const v = S.em.find((e) => e.role === 'mist');

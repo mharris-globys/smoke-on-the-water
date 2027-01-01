@@ -681,7 +681,7 @@
         gl.uniform1f(u.uMir, 0);
         V4(u.uView);
         gl.uniform4f(u.uS, sk.hw, sk.top, view.h / T.ph, F.t + alpha * H);
-        gl.uniform4f(u.uM, sk.x, sk.y, fr.twinkle, sk.level);
+        gl.uniform4f(u.uM, sk.x, sk.y, sk.twinkle, sk.level);
         gl.uniform1f(u.uDay, day);
         gl.blendFuncSeparate(gl.ONE_MINUS_DST_ALPHA, gl.ONE, gl.ZERO, gl.ONE);
         F.drawInst(stars);
@@ -824,7 +824,7 @@
         V4(u.uView);
         gl.uniform1f(u.uMir, (p.eye || 0.16) * view.rh);
         gl.uniform4f(u.uS, sk.hw, sk.top, view.h / canvas.height, F.t + alpha * H);
-        gl.uniform4f(u.uM, sk.x, sk.y, fr.twinkle, sk.level * p.exposure * fr.gain * fade);
+        gl.uniform4f(u.uM, sk.x, sk.y, sk.twinkle, sk.level * p.exposure * fr.gain * fade);
         gl.uniform1f(u.uDay, day);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE);
