@@ -82,7 +82,7 @@ In client pixels. `press(x, y)` on the way down asks the theme whether it takes 
 - `figs`, at most 192, twelve numbers each: birds, brushes, the black disc of The Eye, the firebird. Drawn over the smoke and mirrored with it.
 - `heave`: boiling water, eight numbers a lump: x, z, radius, height, foam, seed, kind, age.
 - `stars`: null, or eight numbers a star: across -1..1, up 0..1, size, strength, red, green, blue, phase. A phase below 0 is a shooting star: x, y, heading, length, colour. `stars.twinkle`: how strongly they twinkle, 0 in a picture that stands.
-- `gain`, `slope`: brightness and steepness of the waves as the guard wants them. `twinkle`: how strongly the dust does.
+- `gain`, `slope`: brightness and steepness of the waves as the guard wants them. `twinkle`: how strongly the dust does, and how bright it is by night.
 
 ## Adding a theme
 

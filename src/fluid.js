@@ -6,7 +6,7 @@
     AIR = 40000,
     WATER = 57344,
     SPARKS = 2048,
-    DUST = 6144,
+    DUST = 8192,
     FLUX = 48,
     MAXSRC = 32,
     THREADS = 600,
@@ -812,7 +812,7 @@
       u = K.use(P.heat, G.heat[1], { uV: G.air, uT: G.heat[0] });
       air(u, k1);
       gl.uniform2f(u.uP, 2 ** (-H / p.cool), wipe ? 1 : 0);
-      gl.uniform1f(u.uCap, p.dust ? 7 : 20);
+      gl.uniform1f(u.uCap, p.dust ? 14 : 20);
       K.go();
       G.heat.reverse();
       if (thr.n && p.dust) {
@@ -1055,7 +1055,7 @@
       if (p.embers > 0) F.sparksOn = 180;
       else if (F.sparksOn > 0) F.sparksOn--;
       /* dust out of the old end of a trail */
-      if (p.dust) F.dustOn = 210;
+      if (p.dust) F.dustOn = 340;
       else if (F.dustOn > 0) F.dustOn--;
       if (F.dustOn > 0) {
         u = K.use(P.dust, null, { uV: G.air, uS: G.smoke[0], uHt: G.heat[0], uNoise: noise });
@@ -1063,6 +1063,16 @@
         air(u, k1);
         gl.uniform2f(u.uP, p.dust, (F.n * 0.7548777) % 97);
         turn(du, DUST);
+        /* a grain is next to nothing: its ring is a fifth of that of a drop */
+        u = K.use(P.plop, G.wave[0], {});
+        gl.uniform4fv(u.uG, G.wr);
+        gl.uniform1f(u.uA, 0.004 * p.ripple);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.bindVertexArray(du[0].draw);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, DUST);
+        K.passes++;
+        gl.disable(gl.BLEND);
       }
       if (F.sparksOn > 0) {
         u = K.use(P.spark, null, { uV: G.air, uS: G.smoke[0], uHt: G.heat[0], uNew: born });

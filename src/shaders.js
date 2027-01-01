@@ -268,7 +268,9 @@ void main(){vec2 p=gl_FragCoord.xy*uR*uN;float k=uH/uC;vec2 q=p-k*vel(p-.5*k*vel
   /* uP: kept per step, taken away per step, layered, share that spreads to the surroundings per step (billow). The echo build reads each channel along its own delayed flow */
   /* how much sooner or later than its surroundings a small spot of an old trail goes, s */
   const FLO =
-    'float flo(sampler2D n,vec2 x){return (textureLod(n,x*6.1,3.2).b-.5)*3.6+(textureLod(n,x*1.7,1.).b-.5)*1.2;}\n';
+    'float flo(sampler2D n,vec2 x){return (textureLod(n,x*6.1,3.2).b-.5)*3.6+(textureLod(n,x*1.7,1.).b-.5)*1.2;}\n' +
+    /* from when on a trail turns to dust: its age in seconds, f: sooner or later */
+    'float old(float g,float f){return sst(5.7,9.3,g+1.6*f);}\n';
   const SMOKE = (echo) =>
     HEAD +
     (echo ? '#define ECHO\n' : '') +
@@ -295,7 +297,7 @@ void main(){gk=uCr;vec2 u=gl_FragCoord.xy/uM,p=u*uN;vec4 s;float nw=uOld<1.?sst(
  float e=mix(s.a,s.r+s.g+s.b,uP.z),n=textureLod(uNoise,(uDom.xy+u*uDom.zw+textureLod(uDt,u,0.).xy)*2.3,0.).a;
  float f=max(e-uP.y*(.12+2.2*n*n)*(1.-.75*sst(.3,1.4,e)),0.)/max(e,1e-4)*uP.x*mix(uOld,1.,nw);s*=f;
  /* a trail that turns to dust: from a certain age on it goes, in tufts, each a little sooner or later than the next. VS_DUST makes the dust at the same places */
- if(uDu>0.)s*=exp(-uH*uDu*5.*sst(2.4,4.2,textureLod(uHt,u,0.).g+flo(uNoise,uDom.xy+u*uDom.zw+textureLod(uDt,u,0.).xy)));
+ if(uDu>0.)s*=exp(-uH*uDu*5.*old(textureLod(uHt,u,0.).g,flo(uNoise,uDom.xy+u*uDom.zw+textureLod(uDt,u,0.).xy)));
  if(!(e>=0.)||e>1e4)s=vec4(0.);
 #ifdef ECHO
  s.rgb*=uLf;s=min(s,vec4(9.));
@@ -368,7 +370,8 @@ void main(){vec4 p=aP,q=aQ,c=aC;int nw=(gl_VertexID-uBorn.x+2048)&2047;if(nw<uBo
    if(h1(i+5.,uP.y+13.)<uP.x*min(d,1.)*clamp(h.r,0.,1.)*h.b*.10){float L=.35+.75*h1(i+3.,uP.y+1.);p=vec4(x,vel(u*uN,uK));q=vec4(L,L,.0013+.0016*r2*r2,(r1<.5?-1.:1.)*(1.+1.5*h1(i,uP.y+19.)));c=vec4(uCol,-.3);}}}
  tP=p;tQ=q;tC=c;gl_Position=vec4(0.);}`;
   /* dust: a trail of smoke that grows old falls into it. Every grain that is not in use looks at four random places a step; if smoke is just going there because of its
-     age, it is born there in the colour of that smoke. Then the air carries it. On the water it goes out. aQ: time left, life, size, twinkles a second, aC: colour, seed */
+     age, it is born there in the colour of that smoke. Then the air carries it, it sinks a little, and it winds round the way it goes, in a screw seen from the side: each has
+     its own width, rate and sense of turning, and the width breathes slowly. Where it meets the water it goes out and leaves a small ring. aQ: time left, life, size, twinkles a second, aC: colour, seed */
   S.VS_DUST =
     HEAD +
     VEL +
@@ -377,11 +380,15 @@ void main(){vec4 p=aP,q=aQ,c=aC;int nw=(gl_VertexID-uBorn.x+2048)&2047;if(nw<uBo
 layout(location=0)in vec4 aP;layout(location=1)in vec4 aQ;layout(location=2)in vec4 aC;out vec4 tP,tQ,tC;uniform sampler2D uS,uHt,uNoise;uniform vec4 uDom;uniform vec2 uP;
 float h1(float a,float b){vec3 q=fract(vec3(a,b,a)*vec3(.1031,.1130,.0973)+.31);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 void main(){vec4 p=aP,q=aQ,c=aC;float i=float(gl_VertexID);
- if(q.x>0.){float t=q.y-q.x,a=c.w*40.+t*1.7;p.zw=vel((p.xy-uDom.xy)/uC,uK)+vec2(.010*sin(a),.007*cos(a*1.3)+(fract(c.w*7.)-.62)*.06*min(t,1.));p.xy+=p.zw*uH;q.x-=uH;if(p.y<=.002){p.y=.002;q.x=min(q.x,.10);}}
+ if(q.x>0.){float t=q.y-q.x,k=fract(c.w*7.31),l=fract(c.w*23.7),m=fract(c.w*61.3),a=c.w*6.2831853+.6*sin(t*.5+k*6.);q.x-=uH;
+  if(c.w<50.){vec2 v=vel((p.xy-uDom.xy)/uC,uK)+vec2(cos(a),.4*sin(a))*(.010+.015*l)-vec2(0.,(.011+.027*m)*(1.-exp(-t*.8))),e=v/max(length(v),.004);
+   float w=(k<.5?-6.2831853:6.2831853)*(.55+.6*l),r=(.009+.012*fract(c.w*37.9))*sst(0.,.8,t)*(.72+.28*sin(t*(.7+.6*m)+k*40.)),f=w*t+c.w*90.;
+   p.zw=v+r*w*(vec2(e.y,-e.x)*sin(f)+.85*e*cos(f));p.xy+=p.zw*uH;if(p.y<=.002){p=vec4(p.x,.002,0.,0.);q.x=min(q.x,.05);c.w+=100.;}}}
  else if(uP.x>0.)for(float j=0.;j<4.;j++){vec2 u=vec2(h1(i,uP.y+j*23.7),h1(i+91.,uP.y+3.+j*31.1)),x=uDom.xy+u*uDom.zw;if(x.y<.012)continue;float ag=textureLod(uHt,u,0.).g;if(ag<1.)continue;vec4 s=textureLod(uS,u,0.);
-  if(s.a>.015&&h1(i+17.,uP.y+7.+j)<uP.x*sst(2.4,4.2,ag+flo(uNoise,x))*min(s.a*2.2,1.)){float r=h1(i+5.,uP.y+13.),r2=h1(i+3.,uP.y+1.),L=.9+2.6*r*r;p=vec4(x,0.,0.);q=vec4(L,L,.0010+.0016*r2*r2*r2,.8+2.*h1(i+7.,uP.y));c=vec4(max(s.rgb,0.)/s.a,h1(i+29.,uP.y));break;}}
+  if(s.a>.015&&h1(i+17.,uP.y+7.+j)<uP.x*old(ag,flo(uNoise,x))*min(s.a*2.2,1.)){float r=h1(i+5.,uP.y+13.),r2=h1(i+3.,uP.y+1.),L=2.+3.4*r*r;p=vec4(x,0.,0.);q=vec4(L,L,.0010+.0016*r2*r2*r2,.8+2.*h1(i+7.,uP.y));c=vec4(max(s.rgb,0.)/s.a,h1(i+29.,uP.y));break;}}
  tP=p;tQ=q;tC=c;gl_Position=vec4(0.);}`;
-  /* a grain: a sharp point that glints now and then, each in its own time. uK: how strongly it twinkles */
+  /* a grain: a sharp point that glints now and then, each in its own time. uP: picture, size of a pixel, how strongly it twinkles. With the limit on flashing the dust is
+     paler by night as well: where much of it is born at once it would light up its surroundings again and again */
   S.VS_GRAIN =
     HEAD +
     String.raw`
@@ -389,12 +396,12 @@ layout(location=0)in vec4 aP;layout(location=1)in vec4 aQ;layout(location=2)in v
 void main(){float lf=aQ.x+uP.x;vG=vec3(0.);if(lf<=0.){gl_Position=vec4(2.,2.,0.,1.);return;}
  float t=aQ.y-lf,f=clamp(lf/aQ.y,0.,1.),size=aQ.z,r=max(size,uP.y*.62),k=min(size*1.1/r,1.),g=.5+.5*sin(6.2831853*(aQ.w*t+aC.w)),tw=mix(1.,.45+3.6*g*g*g*g*g*g,uP.z),env=sst(0.,.10,t)*sst(0.,.55,f),young=exp(-t*3.2),rd=max(size,uP.y*1.4),kd=min(size*1.3/rd,1.),R=mix(r,rd,uDay),E=mix(2.2,3.,uDay);
  vec3 h=aC.rgb/max(max(aC.r,max(aC.g,aC.b)),.01);vC=(vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.)*E;
- vK=vec4((mix(h,vec3(1.,.86,.62),.10+.25*young)+.03)*env*(tw+1.3*young)*2.*k,0.);vD=vec4(h*h*h*.9,env*kd*clamp(.45+.4*tw,0.,1.));vH=vec4(mix(h*h*1.1,mix(sqrt(h),vec3(1.),.22)*3.4,clamp(tw*.6-.1+young,0.,1.)),.85);
+ vK=vec4((mix(h,vec3(1.,.86,.62),.10+.25*young)+.03)*env*(tw+1.3*young)*2.*k*mix(.2,1.,uP.z),0.);vD=vec4(h*h*h*.9,env*kd*clamp(.45+.4*tw,0.,1.));vH=vec4(mix(h*h*1.1,mix(sqrt(h),vec3(1.),.22)*3.4,clamp(tw*.6-.1+young,0.,1.)),.85);
  gl_Position=vec4((aP.xy-aP.zw*uP.x+vC*R-uView.xy)/uView.zw*2.-1.,0.,1.);}`;
   /* the age of the smoke starts anew where the threads of a trail lie. The smallest age counts */
   S.FS_YOUNG =
     HEAD +
-    'in vec2 vC;flat in vec2 vK;flat in vec4 vA;out vec4 o;void main(){o=vec4(0.,7.*sst(1.2,2.4,length(vec2(max(abs(vC.x)-vK.x,0.),vC.y))),0.,0.);}';
+    'in vec2 vC;flat in vec2 vK;flat in vec4 vA;out vec4 o;void main(){o=vec4(0.,14.*sst(1.2,2.4,length(vec2(max(abs(vC.x)-vK.x,0.),vC.y))),0.,0.);}';
   /* stars, drawn behind whatever stands in the picture of the smoke. aA: place (-1..1 across, 0..1 up) | place in units, size | heading, strength | length, aB: colour, phase; a phase below zero is
      a shooting star. uS: half width and height of the scene, size of a pixel, time, uM: place of the moon, how strongly they twinkle, strength */
   S.VS_STAR =

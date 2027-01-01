@@ -35,7 +35,7 @@
      ripple     gain on everything that disturbs the surface  exposure
      contact    contact line as a share of the screen height  eye       camera height / visible height
      smokeSparks, emberColour[3]  sparks per second born in the hot curling smoke, and their colour
-     dust       0..1 smoke laid down by threads falls into glittering dust once it is about three seconds old
+     dust       0..1 smoke laid down by threads falls into glittering dust once it is about six seconds old
    Colours are linear light. */
 (function () {
   const base = {
@@ -1240,7 +1240,7 @@
         confine: 0.03,
         noise: 0,
         drag: 0.8,
-        life: 5.5,
+        life: 9.5,
         heatLife: 0.7,
         tear: 0.002,
         detail: 0,

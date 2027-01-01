@@ -60,6 +60,16 @@ test('shaders: sparks and dust against a bright sky: never a dot of less than a 
   /* water or glowing is told by the mark of the drop, not by its colour */
   assert.ok(SMOKE_SHADERS.VS_SPK.includes('water=aQ.w>500.'));
 });
+test('shaders: smoke and dust agree on when a trail dissolves, and nothing counts as older than the age given to new ground', () => {
+  for (const k of ['FS_SMOKE', 'FS_SMOKE3', 'VS_DUST'])
+    if (SMOKE_SHADERS[k]) assert.ok(/old\(.*flo\(uNoise/.test(SMOKE_SHADERS[k]), k);
+  const [, , to, f] = SMOKE_SHADERS.VS_DUST.match(/sst\((\d+\.\d*),(\d+\.\d*),g\+(\d*\.\d+)\*f\)/),
+    cap = Number(SMOKE_SHADERS.FS_YOUNG.match(/vec4\(0\.,(\d+)\./)[1]);
+  /* flo() is at most 2.4 either way */
+  assert.ok(Number(to) + 2.4 * Number(f) < cap, to + ' ' + f + ' ' + cap);
+  const fluid = fs.readFileSync(path.join(__dirname, '..', 'src', 'fluid.js'), 'utf8');
+  assert.ok(fluid.includes('p.dust ? ' + cap + ' : 20'));
+});
 test('shaders: the base of a pow cannot be negative', () => {
   for (const [k, s] of list)
     for (const [base] of calls(s, 'pow'))
