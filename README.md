@@ -54,7 +54,7 @@ Everything comes from a seed; nothing loops.
 | p | Play an event |
 | c, f, t | Controls, full screen, timings |
 
-Choices are not kept: every visit starts anew.
+Choices are kept in this browser, apart from the event and Freeze. Reduced motion is not kept either: it follows the system, or the button for this visit.
 
 ## Gestures
 

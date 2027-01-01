@@ -24,7 +24,31 @@
     at = 0,
     order = [],
     still = false;
+  /* what the viewer picked is kept in this browser. Storage may be blocked or hold anything, so only values that are on offer count.
+     Read before the engine is made: with Reduce flashing on, not even the first picture may be without it */
+  const KEY = 'smoke-on-the-water',
+    read = () => {
+      try {
+        const o = JSON.parse(localStorage.getItem(KEY));
+        return o && typeof o === 'object' ? o : {};
+      } catch {
+        return {};
+      }
+    },
+    kept = read();
+  for (const k of ['theme', 'pace', 'qual', 'gnd', 'spk', 'lit', 'wat', 'calmer']) {
+    const s = $(k);
+    if ([...s.options].some((o) => o.value === kept[k])) s.value = kept[k];
+    else delete kept[k];
+    s.addEventListener('change', () => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ ...read(), [k]: s.value }));
+      } catch {}
+    });
+  }
   const E = SmokeEngine.create($('c'), {
+    /* nothing kept: the engine's own default */
+    reduceFlashing: kept.calmer && kept.calmer === 'on',
     onEvent(k) {
       heard = M[k] || '';
     },
