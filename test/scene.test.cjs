@@ -1308,6 +1308,31 @@ test('drops of water are marked as water, glowing sparks are not', () => {
   assert.ok(seen.quench[1] > 50 && seen.shells[1] > 50);
 });
 
+test('far shore: the hills go on across the whole picture, also where the scene has only a part of it', () => {
+  const ends = (span) => {
+    const s = make();
+    s.resize(...wide);
+    if (span) s.span(...span);
+    s.reset('shore', 4);
+    let l = 9,
+      r = -9;
+    for (let i = 0; i < 240; i++) {
+      const { data, count } = s.step().threads;
+      for (let k = 0; k < count; k++) {
+        l = Math.min(l, data[9 * k]);
+        r = Math.max(r, data[9 * k]);
+      }
+    }
+    return [l, r];
+  };
+  const [l0, r0] = ends();
+  assert.ok(l0 < -wide[0] && r0 > wide[0]);
+  assert.deepEqual(ends([-wide[0], wide[0]]), [l0, r0]);
+  const [l, r] = ends([-wide[0], 3.1]);
+  assert.ok(Math.abs(l - l0) < 0.03, String(l));
+  assert.ok(r > 3.1 && r < 3.3, String(r));
+});
+
 test('far shore: the stars twinkle, a little less with flashing reduced, and stand still in a picture that stands', () => {
   const s = make();
   s.reset('shore', 1);

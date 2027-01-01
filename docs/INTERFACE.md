@@ -31,7 +31,7 @@ What it returns:
 | `light(dawn, now)` | The bright sky. Set `sim.S.day` to the same value: it changes the scene, `light` the picture |
 | `still(on)` | One finished picture that stands |
 | `setQuality('auto', 'ultra', 'high' or 'low')` | |
-| `setClearRect({ x, y, w, h })` | A rectangle in CSS pixels where the picture stays quiet, for text on top; null for none |
+| `setClearRect({ x, y, w, h })` | The part of the canvas the scene plays in, in CSS pixels, when something else covers the rest; null for all of it |
 | `perf`, `p95()`, `res()`, `info()`, `gpu`, `soft` | Times, sizes, the GPU's name, whether it is a software renderer |
 | `world(x, y)`, `shot()` | Client pixels to scene units; the pixels of the canvas, for tests |
 

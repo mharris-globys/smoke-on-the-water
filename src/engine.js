@@ -313,6 +313,7 @@
         0.002
       )
         sim.resize(rw / 2, (1 - c) * rh, -c * rh);
+      sim.span(x0, x0 + vw);
       const kp = Math.min(1, Math.sqrt(t.px / (W * Hh))),
         pw = Math.max(16, Math.round(W * kp)),
         ph = Math.max(16, Math.round(Hh * kp));

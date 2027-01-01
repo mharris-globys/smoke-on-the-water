@@ -87,6 +87,8 @@
       hw = 1.333,
       top = 1.05,
       bottom = -0.45,
+      span =
+        null /* left and right end of the whole picture, where the scene has only a part of it */,
       nid = 1;
     const U = (a, b) => a + (b - a) * R(),
       pick = (l) => l[Math.floor(R() * l.length)],
@@ -5593,14 +5595,17 @@
           );
         },
         bank(c, k, z, way) {
-          const N = 195,
+          /* across the whole picture, not only the scene's part of it: a hill does not end beside what stands in front of it */
+          const [x0, x1] = span || [-hw, hw],
+            N = 195,
             ph = (((S.n / 3) | 0) * 0.618034) % 1,
-            W = hw + 0.12,
+            W = (x1 - x0) / 2 + 0.12,
+            mid = (x0 + x1) / 2,
             quick = 1 + 2.5 * sm(2, 0.6, S.t - S.born),
             r = (W / N) * 1.25,
             col = UNIT[c];
           for (let i = 0; i < N; i++) {
-            const x = (((i + ph) / N) * 2 - 1) * W,
+            const x = mid + (((i + ph) / N) * 2 - 1) * W,
               y = Math.max(0.03, CAST.shore.crest(c, x * way, S.t, z)),
               j = (i * 0.7548777 + ((S.n / 3) | 0) * 0.324718) % 1,
               q = k * quick;
@@ -7575,6 +7580,10 @@
         S.changes = 0;
         blend();
         enter(true);
+      },
+      /* the ends of the whole picture in world units */
+      span(l, r) {
+        span = [Math.min(l, -hw), Math.max(r, hw)];
       },
       resize(w, t, b) {
         t = Math.abs(t);
